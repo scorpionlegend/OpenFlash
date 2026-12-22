@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/openflash-core",
+    "crates/openflash-swf",
+    "crates/openflash-gfx",
+    "crates/openflash-timeline",
+    "crates/openflash-avm1",
+    "crates/openflash-avm2",
+    "crates/openflash-audio",
+    "crates/openflash-video",
+    "crates/openflash-api",
+    "crates/openflash-windows",
+    "crates/openflash-runtime",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+repository = "https://github.com/scorpionlegend/OpenFlash"
+authors = ["OpenFlash contributors"]
+
+# Component crates are added here as other crates start depending on them.
+[workspace.dependencies]
+openflash-core = { path = "crates/openflash-core" }

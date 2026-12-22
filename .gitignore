@@ -1,0 +1,23 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+*.pdb
+
+# Cargo lockfile is kept for the workspace's binaries; nothing to ignore here.
+# (Library crates in a workspace share one Cargo.lock, which is committed.)
+
+# IDE and editor files
+.idea/
+.vscode/
+*.iml
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and temporary files
+*.log
+/tmp/

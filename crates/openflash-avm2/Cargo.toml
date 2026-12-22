@@ -1,0 +1,12 @@
+[package]
+name = "openflash-avm2"
+description = "ActionScript 3 virtual machine (AVM2) for OpenFlash"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+openflash-core = { workspace = true }

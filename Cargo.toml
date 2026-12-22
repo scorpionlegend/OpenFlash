@@ -17,6 +17,7 @@ members = [
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
+# MSRV policy: see the Development Guidelines wiki page. CI verifies this exact version.
 rust-version = "1.85"
 license = "MIT"
 repository = "https://github.com/scorpionlegend/OpenFlash"

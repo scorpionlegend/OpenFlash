@@ -91,8 +91,12 @@ OpenFlash/
 
 ## Building and testing
 
-Requires a recent stable Rust toolchain (the workspace declares a minimum
-supported Rust version in `Cargo.toml`).
+OpenFlash uses stable Rust and supports Rust **1.85 or newer** (edition 2024
+requires 1.85). The minimum supported Rust version (MSRV) is declared as
+`rust-version` in the workspace `Cargo.toml` and enforced by a dedicated CI
+job. See the
+[MSRV policy](https://github.com/scorpionlegend/OpenFlash/wiki/Development-Guidelines#msrv-policy)
+for when and how it can change.
 
 ```sh
 cargo build --workspace

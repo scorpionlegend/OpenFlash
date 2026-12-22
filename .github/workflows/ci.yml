@@ -30,3 +30,18 @@ jobs:
         run: cargo build --workspace
       - name: Test
         run: cargo test --workspace
+
+  msrv:
+    name: Minimum supported Rust version (1.85)
+    runs-on: ubuntu-latest
+    env:
+      # MSRV builds only need to compile; lint strictness belongs to the main job.
+      RUSTFLAGS: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.85.0"
+      - name: Check with the MSRV toolchain
+        # `+1.85.0` overrides the stable toolchain pinned in rust-toolchain.toml.
+        run: cargo +1.85.0 check --workspace --all-targets

@@ -10,3 +10,7 @@ authors.workspace = true
 
 [dependencies]
 openflash-core = { workspace = true }
+
+[[bin]]
+name = "openflash"
+path = "src/main.rs"

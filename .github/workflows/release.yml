@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify the tag matches the workspace version
+        shell: pwsh
+        run: |
+          $metadata = cargo metadata --no-deps --format-version 1 | ConvertFrom-Json
+          $version = ($metadata.packages | Where-Object { $_.name -eq 'openflash-runtime' }).version
+          if ("v$version" -ne "${{ github.ref_name }}") {
+            throw "Tag ${{ github.ref_name }} does not match workspace version v$version"
+          }
+      - name: Test
+        run: cargo test --workspace --release
+      - name: Build the runtime binary
+        run: cargo build --release -p openflash-runtime
+      - name: Package the release
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist | Out-Null
+          Copy-Item target/release/openflash.exe dist/
+          Copy-Item README.md LICENSE dist/
+          Compress-Archive -Path dist/* -DestinationPath "openflash-${{ github.ref_name }}-windows-x64.zip"
+      - name: Create draft GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: openflash-${{ github.ref_name }}-windows-x64.zip
+          generate_release_notes: true
+          draft: true

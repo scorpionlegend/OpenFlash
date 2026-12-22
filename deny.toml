@@ -1,0 +1,39 @@
+# cargo-deny configuration for OpenFlash.
+#
+# Run locally with `cargo deny check`; CI enforces it on every push.
+# Documentation: https://embarkstudios.github.io/cargo-deny/
+
+[advisories]
+# Report vulnerabilities, unmaintained crates and yanked releases from the
+# RustSec advisory database.
+version = 2
+yanked = "warn"
+
+[licenses]
+# OpenFlash is MIT-licensed. Only licenses compatible with redistributing the
+# runtime under MIT are allowed; anything else needs a review first.
+version = 2
+# Allowlist entries are intentional even before a dependency uses them.
+unused-allowed-license = "allow"
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "0BSD",
+    "Unicode-3.0",
+]
+
+[bans]
+# Detect accidental duplicate versions and wildcard requirements.
+multiple-versions = "warn"
+wildcards = "deny"
+
+[sources]
+# Only crates.io is trusted as a dependency source.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

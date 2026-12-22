@@ -25,4 +25,4 @@ authors = ["OpenFlash contributors"]
 
 # Component crates are added here as other crates start depending on them.
 [workspace.dependencies]
-openflash-core = { path = "crates/openflash-core" }
+openflash-core = { version = "0.1.0", path = "crates/openflash-core" }

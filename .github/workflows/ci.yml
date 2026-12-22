@@ -45,3 +45,10 @@ jobs:
       - name: Check with the MSRV toolchain
         # `+1.85.0` overrides the stable toolchain pinned in rust-toolchain.toml.
         run: cargo +1.85.0 check --workspace --all-targets
+
+  deny:
+    name: Dependency and license audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2

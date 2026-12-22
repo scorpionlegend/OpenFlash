@@ -26,3 +26,7 @@ authors = ["OpenFlash contributors"]
 # Component crates are added here as other crates start depending on them.
 [workspace.dependencies]
 openflash-core = { version = "0.1.0", path = "crates/openflash-core" }
+
+# Keep symbols in benchmark builds so profilers can attribute samples.
+[profile.bench]
+debug = true

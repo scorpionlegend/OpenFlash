@@ -28,8 +28,7 @@ pub struct SwfHeader {
 
 /// Parse an SWF header from raw bytes.
 ///
-/// Not implemented yet: this always returns
-/// [`Error::NotYetImplemented`](openflash_core::Error::NotYetImplemented).
+/// Not implemented yet: this always returns [`Error::NotYetImplemented`].
 pub fn parse_header(_bytes: &[u8]) -> Result<SwfHeader> {
     Err(Error::NotYetImplemented("SWF header parsing"))
 }

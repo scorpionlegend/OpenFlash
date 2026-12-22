@@ -1,4 +1,8 @@
 //! Presentation backend abstraction.
+//!
+//! The graphics engine renders into a [`FrameBuffer`] and hands it to a
+//! [`Renderer`], which displays it in a window, an offscreen test buffer or a
+//! GPU surface.
 
 use crate::{Error, Result};
 
@@ -6,7 +10,29 @@ use crate::{Error, Result};
 ///
 /// Rows are stored top-left origin in row-major order, with `stride` bytes
 /// between the start of consecutive rows. Alpha is straight (not
-/// premultiplied).
+/// premultiplied). A frame is a borrowed view: it never outlives the pixel
+/// buffer it was created from.
+///
+/// Fields are private and construction goes through [`FrameBuffer::new`], so
+/// an invalid layout cannot be represented.
+///
+/// # Layout
+///
+/// Pixel `(x, y)` starts at byte `y * stride + x * 4` and stores `R`, `G`,
+/// `B`, `A` in that order. `stride` may exceed `width * 4` to allow row
+/// padding.
+///
+/// # Examples
+///
+/// ```
+/// use openflash_core::FrameBuffer;
+///
+/// // A 2x2 RGBA image with no row padding.
+/// let pixels = [0u8; 2 * 2 * 4];
+/// let frame = FrameBuffer::new(2, 2, 8, &pixels).unwrap();
+/// assert_eq!(frame.width(), 2);
+/// assert_eq!(frame.stride(), 8);
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FrameBuffer<'a> {
     width: u32,
@@ -19,7 +45,12 @@ impl<'a> FrameBuffer<'a> {
     /// Validate and construct a frame buffer.
     ///
     /// `stride` must be at least `width * 4` bytes and `pixels` must hold at
-    /// least `stride * height` bytes.
+    /// least `stride * height` bytes. Zero-sized frames are allowed.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::InvalidData`] when the stride is too small, the
+    /// buffer is too short, or the dimensions overflow the address space.
     pub fn new(width: u32, height: u32, stride: usize, pixels: &'a [u8]) -> Result<Self> {
         let min_stride = (width as usize).checked_mul(4).ok_or_else(|| {
             Error::InvalidData(format!("frame width {width} overflows the address space"))
@@ -62,6 +93,9 @@ impl<'a> FrameBuffer<'a> {
     }
 
     /// RGBA pixel data.
+    ///
+    /// This is the full buffer passed to [`FrameBuffer::new`]; it may be
+    /// longer than `stride * height`.
     pub fn pixels(&self) -> &'a [u8] {
         self.pixels
     }
@@ -74,6 +108,19 @@ impl<'a> FrameBuffer<'a> {
 /// drawing commands yet: the graphics engine renders into a pixel buffer and
 /// hands the result to the backend. Richer draw interfaces may be added as
 /// the engine grows.
+///
+/// # Contract
+///
+/// - [`Renderer::present`] receives a borrowed frame valid only for the call;
+///   the implementation must copy or display it before returning.
+/// - Callers present frames matching the current [`Renderer::size`].
+///   Implementations may reject mismatched frames with
+///   [`Error::InvalidData`], or scale them, but must not panic.
+/// - [`Renderer::resize`] may discard pending content. Zero dimensions are
+///   allowed, for example for a minimized window.
+/// - Implementations report failures as [`Error`] values and must leave the
+///   renderer in a consistent state afterwards; they must never panic.
+/// - The trait requires neither [`Send`] nor [`Sync`].
 pub trait Renderer {
     /// Size of the render target in pixels.
     fn size(&self) -> (u32, u32);

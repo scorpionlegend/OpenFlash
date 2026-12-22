@@ -8,12 +8,39 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 /// A monotonic time source measured from the clock's origin.
+///
+/// # Contract
+///
+/// - Successive readings never decrease: a later call returns a [`Duration`]
+///   greater than or equal to an earlier one. The origin is arbitrary; only
+///   differences between readings are meaningful.
+/// - Implementations should be cheap and non-blocking, because the playback
+///   loop may read the clock every frame.
+/// - Precision is whatever the underlying source provides; no rounding is
+///   guaranteed.
+/// - The trait requires neither [`Send`] nor [`Sync`]. An implementation
+///   shared across threads must provide those guarantees itself.
+///
+/// # Examples
+///
+/// ```
+/// use openflash_core::{Clock, ManualClock};
+/// use std::time::Duration;
+///
+/// let clock = ManualClock::new();
+/// clock.advance(Duration::from_millis(16));
+/// assert_eq!(clock.elapsed(), Duration::from_millis(16));
+/// ```
 pub trait Clock {
     /// Time elapsed since the clock's origin.
     fn elapsed(&self) -> Duration;
 }
 
 /// A [`Clock`] backed by the operating system's monotonic timer.
+///
+/// The origin is the moment the clock is created. The underlying timer is
+/// monotonic and unaffected by wall-clock adjustments, so readings are safe
+/// to use for playback intervals.
 #[derive(Debug)]
 pub struct SystemClock {
     start: Instant,
@@ -43,7 +70,9 @@ impl Clock for SystemClock {
 /// A [`Clock`] advanced explicitly by the caller, for tests.
 ///
 /// Elapsed time is stored in an atomic nanosecond counter, so the clock is
-/// `Sync` and can be shared with the code under test.
+/// [`Sync`] and can be shared with the code under test.
+/// [`ManualClock::advance`] and [`ManualClock::set`] saturate instead of
+/// wrapping on overflow.
 #[derive(Debug, Default)]
 pub struct ManualClock {
     elapsed_nanos: AtomicU64,
@@ -59,6 +88,8 @@ impl ManualClock {
 
     /// Advance the clock by `delta`, saturating at the maximum
     /// representable time.
+    ///
+    /// Safe to call concurrently: updates are atomic.
     pub fn advance(&self, delta: Duration) {
         let delta = nanos(delta);
         let mut current = self.elapsed_nanos.load(Ordering::Relaxed);

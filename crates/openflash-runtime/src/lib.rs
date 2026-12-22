@@ -10,8 +10,7 @@ pub const STATUS: openflash_core::ComponentStatus = openflash_core::ComponentSta
 
 /// Run the OpenFlash runtime.
 ///
-/// Not implemented yet: this always returns
-/// [`Error::NotYetImplemented`](openflash_core::Error::NotYetImplemented).
+/// Not implemented yet: this always returns [`Error::NotYetImplemented`].
 pub fn run() -> Result<()> {
     Err(Error::NotYetImplemented("Flash runtime execution"))
 }

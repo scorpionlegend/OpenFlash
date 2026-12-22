@@ -6,6 +6,11 @@ use crate::{Error, Result};
 
 /// A value crossing the boundary between ActionScript and the host
 /// application.
+///
+/// Only simple types cross the boundary directly; objects and arrays are
+/// converted to host representations by the API layer. The distinction
+/// between [`ExternalValue::Undefined`] and [`ExternalValue::Null`] is
+/// preserved because ActionScript distinguishes them.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ExternalValue {
     /// No value.
@@ -57,6 +62,37 @@ impl From<&str> for ExternalValue {
 /// trait. Every method has a conservative default so a host only implements
 /// what it can actually do; unsupported capabilities fail with
 /// [`Error::Unsupported`] instead of pretending to work.
+///
+/// # Contract
+///
+/// - Methods are called from the runtime thread; the trait requires neither
+///   [`Send`] nor [`Sync`].
+/// - Implementations must not panic. Failures are returned as [`Error`]
+///   values and surfaced to content by the API layer.
+/// - `ExternalInterface` calls may be re-entrant in Flash, so a host must
+///   not synchronously call back into the runtime from
+///   [`HostApplication::call_external`] unless the runtime documents
+///   re-entrancy for that path.
+/// - [`HostApplication::storage_directory`] returns a directory the runtime
+///   may create and write to, or `None` to disable persistence.
+/// - Default implementations return [`Error::Unsupported`] for capabilities
+///   the host does not provide; [`HostApplication::set_title`] is a no-op
+///   and [`HostApplication::storage_directory`] returns `None`.
+///
+/// # Examples
+///
+/// A host only implements what it supports:
+///
+/// ```
+/// use openflash_core::HostApplication;
+///
+/// struct MinimalHost;
+/// impl HostApplication for MinimalHost {}
+///
+/// let mut host = MinimalHost;
+/// assert!(host.fscommand("quit", "").is_err());
+/// assert!(host.storage_directory().is_none());
+/// ```
 pub trait HostApplication {
     /// Handle an `fscommand` call from content.
     fn fscommand(&mut self, command: &str, args: &str) -> Result<()> {

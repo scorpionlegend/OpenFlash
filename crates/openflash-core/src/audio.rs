@@ -1,10 +1,15 @@
 //! Audio output abstraction.
+//!
+//! The audio engine mixes samples into an interleaved buffer and hands them
+//! to an [`AudioOutput`], which plays them through the platform backend.
 
 use std::time::Duration;
 
 use crate::Result;
 
 /// Format of an audio output stream.
+///
+/// The format is fixed for the lifetime of an [`AudioOutput`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AudioFormat {
     /// Samples per second per channel.
@@ -17,6 +22,23 @@ pub struct AudioFormat {
 ///
 /// Samples are interleaved `f32` in `[-1.0, 1.0]`, frame-major (for stereo:
 /// left, right, left, right, ...).
+///
+/// # Contract
+///
+/// - [`AudioOutput::format`] never changes for the lifetime of the output.
+/// - [`AudioOutput::write`] must not block indefinitely. It accepts as many
+///   samples as fit and returns how many were consumed; `0` means the buffer
+///   is full and the caller should retry later. A partial write is not an
+///   error.
+/// - The mixer keeps samples in `[-1.0, 1.0]`; backends clamp anything
+///   outside that range.
+/// - [`AudioOutput::pause`] and [`AudioOutput::resume`] are idempotent:
+///   pausing a paused output is fine, resuming a playing one is a no-op.
+///   Queued samples survive a pause.
+/// - [`AudioOutput::flush`] discards all queued samples, playing or paused.
+/// - Backend failures are reported as [`crate::Error`] values, never panics.
+/// - The trait requires neither [`Send`] nor [`Sync`]; callback threading is
+///   an implementation detail.
 pub trait AudioOutput {
     /// The stream format this output accepts.
     fn format(&self) -> AudioFormat;
@@ -38,6 +60,9 @@ pub trait AudioOutput {
     fn flush(&mut self) -> Result<()>;
 
     /// Estimated playback latency of queued samples.
+    ///
+    /// Used for audio/video synchronization only: it is an estimate, not an
+    /// exact measurement. Backends that cannot estimate return zero.
     fn latency(&self) -> Duration {
         Duration::ZERO
     }

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation and roadmap
+    url: https://github.com/scorpionlegend/OpenFlash/wiki
+    about: Read the OpenFlash wiki before opening an issue.

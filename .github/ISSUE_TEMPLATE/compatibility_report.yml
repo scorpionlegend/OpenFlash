@@ -1,0 +1,66 @@
+name: Compatibility report
+description: Compare how real Flash content behaves in OpenFlash versus Adobe Flash Player.
+title: "[Compatibility] "
+labels: ["compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this for content or applications that load but behave differently
+        from Flash. Never upload copyrighted SWF or application files you do
+        not have the right to share - describe them instead.
+  - type: input
+    id: target
+    attributes:
+      label: Application or content
+      description: Name and version, for example "IncrediMail 2.5" or "Some Game (2006)".
+    validations:
+      required: true
+  - type: input
+    id: flash-version
+    attributes:
+      label: Targeted Flash version
+      description: If known, the Flash Player version the content was built for.
+      placeholder: "Flash Player 8"
+  - type: dropdown
+    id: vm
+    attributes:
+      label: ActionScript version
+      options:
+        - AVM1 (ActionScript 1/2)
+        - AVM2 (ActionScript 3)
+        - Mixed
+        - Unknown
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What works and what does not
+      description: Describe the observed behavior feature by feature.
+    validations:
+      required: true
+  - type: textarea
+    id: comparison
+    attributes:
+      label: Comparison with Adobe Flash
+      description: What does Flash do differently? Screenshots or logs help.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, architecture and host application.
+      placeholder: "Windows XP SP3 VM, IncrediMail 2.0"
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - Cosmetic - looks or sounds slightly wrong
+        - Functional - a feature does not work
+        - Blocking - application is unusable
+        - Crash or hang
+    validations:
+      required: true

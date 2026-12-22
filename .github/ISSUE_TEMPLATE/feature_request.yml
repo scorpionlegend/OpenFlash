@@ -1,0 +1,57 @@
+name: Feature request
+description: Suggest a capability or improvement for OpenFlash.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation
+      description: What is missing or painful today? Is this tied to a compatibility target?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should OpenFlash do? Sketches, API ideas or links to Flash behavior are welcome.
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - SWF engine
+        - Graphics engine
+        - Timeline engine
+        - ActionScript 1/2 (AVM1)
+        - ActionScript 3 (AVM2)
+        - Audio engine
+        - Video engine
+        - Flash runtime APIs
+        - Windows compatibility / ActiveX
+        - IncrediMail compatibility
+        - Core / interfaces
+        - Build, tooling or CI
+        - Unknown
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches, or how Flash itself behaves.
+  - type: input
+    id: roadmap
+    attributes:
+      label: Roadmap phase (optional)
+      description: If this maps to a phase, name it. See the Development Roadmap on the wiki.
+      placeholder: "Phase 3 - Graphics engine"
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and the Development Roadmap first.
+          required: true

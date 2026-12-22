@@ -1,0 +1,90 @@
+name: Bug report
+description: Something in OpenFlash is broken or behaves differently from Adobe Flash.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve OpenFlash! Please check the
+        [wiki](https://github.com/scorpionlegend/OpenFlash/wiki) and search
+        existing issues before filing.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest sequence that triggers the problem.
+      placeholder: |
+        1. Build and run `cargo run -p openflash-runtime`
+        2. Open ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which part of the runtime is affected, if known?
+      options:
+        - SWF engine
+        - Graphics engine
+        - Timeline engine
+        - ActionScript 1/2 (AVM1)
+        - ActionScript 3 (AVM2)
+        - Audio engine
+        - Video engine
+        - Flash runtime APIs
+        - Windows compatibility / ActiveX
+        - IncrediMail compatibility
+        - Core / interfaces
+        - Build, tooling or CI
+        - Unknown
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual behavior
+      description: What does Adobe Flash Player or the host application do, and what does OpenFlash do instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: OpenFlash version or commit
+      description: Output of `openflash --version` or the git commit you built.
+      placeholder: "0.1.0 (c05546e)"
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, architecture (32/64-bit) and host application, if any.
+      placeholder: "Windows 11, 64-bit, hosted in IncrediMail 2.5"
+  - type: textarea
+    id: content
+    attributes:
+      label: Content details
+      description: If a SWF is involved, describe it. Do not attach copyrighted content you cannot share.
+      placeholder: "SWF version 6, AVM1, uses masks and MP3 sound"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Paste relevant output, or drag in images.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and the wiki first.
+          required: true
+        - label: I can reproduce this on the latest `main`.
+          required: false
